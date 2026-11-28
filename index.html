@@ -436,18 +436,21 @@ $('#theme').onclick=()=>theme(thNext(document.documentElement.dataset.theme));
 // фон със снимка: при теб (Мастър ключ / офлайн) се пази в общите настройки (wd0.bg) и стига до всички твои устройства;
 // снимката е смалена (до ~35 KB), защото е размазана и така се побира в една клетка на Таблицата. Служител – само на своето устройство.
 var BGK='cityflow.bg',bgUrl='',bgOn='',bgMig=false;
-const bgShared=()=>isAdm(),bgLocal=()=>{try{return JSON.parse(localStorage.getItem(BGK)||'null')}catch(e){return null}};
-function bgGet(){if(bgShared()&&wd0&&wd0.bg)return{img:wd0.bg,blur:wd0.bgb};return bgShared()?null:bgLocal()}
-function bgPut(o){if(bgShared()){const w={...wd0};if(o&&o.img){w.bg=o.img;w.bgb=o.blur}else{delete w.bg;delete w.bgb}wd0=w;save();try{localStorage.removeItem(BGK)}catch(e){}}
+const bgShared=()=>isAdm(),bgLS=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},bgLocal=()=>bgLS(BGK),BGF='cityflow.bgfull',bgSig=s=>s.length+':'+s.slice(-60);
+function bgGet(){if(bgShared()){if(!(wd0&&wd0.bg))return null;const F=bgLS(BGF);return{img:F&&F.sig===bgSig(wd0.bg)?F.img:wd0.bg,blur:wd0.bgb,sh:wd0.bg}}return bgLocal()}
+function bgPut(o){if(bgShared()){const w={...wd0};if(o&&o.img){w.bg=o.sh||o.img;w.bgb=o.blur}else{delete w.bg;delete w.bgb}wd0=w;save();try{localStorage.removeItem(BGK);if(!o)localStorage.removeItem(BGF);else if(o.full)localStorage.setItem(BGF,JSON.stringify({sig:bgSig(w.bg),img:o.full}))}catch(e){}}
   else{try{if(o)localStorage.setItem(BGK,JSON.stringify(o));else localStorage.removeItem(BGK)}catch(e){toast('Снимката е твърде голяма за това устройство')}}bgApply()}
 async function bgApply(){const o=bgGet(),on=!!(o&&o.img),key=on?o.img.length+':'+o.img.slice(-40)+':'+(o.blur??18):'';if(key===bgOn)return;bgOn=key;const r=document.documentElement;if(bgUrl){URL.revokeObjectURL(bgUrl);bgUrl=''}
   if(on){try{bgUrl=URL.createObjectURL(await (await fetch(o.img)).blob())}catch(e){bgUrl=''}r.style.setProperty('--bgimg','url("'+(bgUrl||o.img)+'")');r.style.setProperty('--blur',(o.blur??18)+'px')}else{r.style.removeProperty('--bgimg');r.style.removeProperty('--blur')}
   r.classList.toggle('ph',on);$('#bgx').hidden=!on;$('#bgbW').hidden=!on;$('#bgb').value=o&&o.blur!=null?o.blur:18;$('#bgbv').textContent=$('#bgb').value}
-function bgShrink(src){return new Promise((ok,bad)=>{const im=new Image();im.onload=()=>{let out='';for(const [S,Q] of [[720,.62],[600,.58],[480,.55],[380,.5],[300,.45]]){const k=Math.min(1,S/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',Q);if(out.length<36000)break}ok(out)};im.onerror=()=>bad(new Error('img'));im.src=src})}
-function bgRead(f){const u=URL.createObjectURL(f);return bgShrink(u).finally(()=>URL.revokeObjectURL(u))}
+const bgWebp=(()=>{try{const c=document.createElement('canvas');c.width=c.height=1;return c.toDataURL('image/webp').startsWith('data:image/webp')}catch(e){return false}})();
+function bgDraw(im,S,Q){const k=Math.min(1,S/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,c.width,c.height);return c.toDataURL(bgWebp?'image/webp':'image/jpeg',Q)}
+function bgImg(src){return new Promise((ok,bad)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>bad(new Error('img'));im.src=src})}
+async function bgShrink(src){const im=await bgImg(src);let out='';for(const [S,Q] of [[1280,.72],[1100,.68],[960,.64],[820,.6],[700,.56],[560,.5],[420,.45]]){out=bgDraw(im,S,Q);if(out.length<36000)break}return out}
+async function bgRead(f){const u=URL.createObjectURL(f);try{const im=await bgImg(u);return{img:await bgShrink(u),full:bgDraw(im,1920,.85)}}finally{URL.revokeObjectURL(u)}}
 function bgSync(){if(!$('#bgx'))return;bgApply();const L=bgShared()&&!bgMig&&!(wd0&&wd0.bg)&&bgLocal();if(L&&L.img){bgMig=true;bgShrink(L.img).then(img=>bgPut({img,blur:L.blur??18})).catch(()=>{})}}
 $('#bgu').onclick=()=>$('#bgf').click();
-$('#bgf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const img=await bgRead(f),o=bgGet()||{};bgPut({img,blur:o.blur??18});toast(bgShared()?'Фонът е сложен – ще се появи и на другите ти устройства':'Фонът е сложен')}catch(err){toast('Не успях да прочета снимката')}};
+$('#bgf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const r=await bgRead(f),o=bgGet()||{},blur=o.blur??18;if(bgShared())bgPut({img:r.img,full:r.full,blur});else bgPut({img:r.full,blur});toast(bgShared()?'Фонът е сложен – ще се появи и на другите ти устройства':'Фонът е сложен')}catch(err){toast('Не успях да прочета снимката')}};
 $('#bgx').onclick=()=>{bgPut(null);toast('Фонът е махнат')};
 $('#bgb').oninput=e=>{document.documentElement.style.setProperty('--blur',e.target.value+'px');$('#bgbv').textContent=e.target.value};
 $('#bgb').onchange=e=>{const o=bgGet();if(o)bgPut({...o,blur:+e.target.value})};
