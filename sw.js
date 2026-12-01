@@ -1,6 +1,6 @@
 // Пази файловете на приложението на устройството, за да се отваря и без интернет.
 // Версията се сменя автоматично при всяко сглобяване (build.js), за да идват новите версии.
-const V = 'cityflow-1e8a9601fb';
+const V = 'cityflow-f59b44cc6e';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
