@@ -1514,7 +1514,8 @@ function acUpRender(){const U=acUp,t=U.rows.reduce((a,r)=>a+r.d,0),O=[];for(let 
 $('#acup').onclick=()=>$('#acf').click();
 $('#acdel').onclick=async e=>{const b=e.currentTarget,m=acM;if(!sure('acdel',b,'Изтрий '+acLbl(m)+'?'))return;b.disabled=true;try{ac=await frun('acPut',m,[]);acSave();acRender();toast('Изтрито: '+acLbl(m))}catch(er){toast(acErr(er))}b.disabled=false};
 $('#acdl').onclick=()=>{const R=(((ac&&ac.mon)||{})[acM]||[]).filter(r=>r.d>0).sort((a,b)=>b.d-a.d),q=v=>'"'+String(v).replace(/"/g,'""')+'"';
-  saveFile('Поръчки '+acLbl(acM)+'.csv','\ufeff'+[['№','Куриер','Доставени поръчки'].map(q).join(';'),...R.map((r,k)=>[k+1,q(acNm(r.n)),r.d].join(';')),['',q('Общо'),R.reduce((a,r)=>a+r.d,0)].join(';')].join('\r\n'),'text/csv;charset=utf-8')};
+  const y=acM.slice(0,4),mo=acM.slice(5,7),ld=new Date(+y,+mo,0).getDate();
+  saveFile('Поръчки '+acLbl(acM)+'.csv','\ufeff'+[q('Период: '+acLbl(acM)+' (01.'+mo+'.'+y+' – '+ld+'.'+mo+'.'+y+')'),'',['№','Куриер','Доставени поръчки'].map(q).join(';'),...R.map((r,k)=>[k+1,q(acNm(r.n)),r.d].join(';')),['',q('Общо'),R.reduce((a,r)=>a+r.d,0)].join(';')].join('\r\n'),'text/csv;charset=utf-8')};
 $('#acf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const t=await f.text(),fl=t.replace(/^\ufeff/,'').split(/\r?\n/)[0],dl=(fl.match(/;/g)||[]).length>(fl.match(/,/g)||[]).length?';':',',R=csvRows(t,dl),h=(R[0]||[]).map(x=>x.replace(/^\ufeff/,'').trim().toLowerCase()),ix=L=>h.findIndex(x=>L.includes(x));
   const iN=ix(['куриер','courier','courier name']),iU=ix(['уникален номер на куриера','courier uid']),iD=ix(['доставени поръчки','delivered orders']);
   if(iN<0||iD<0){toast('Не разпознавам файла');return}
