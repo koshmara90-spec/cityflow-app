@@ -56,7 +56,7 @@ h2.sec{font-size:20px;font-weight:500;margin:0 0 12px}h2.sec small{color:var(--m
 .app.w{--ac:var(--wb);--oa:var(--wo)}.app.w aside,.app.c aside{display:none}.vg{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(max(260px,calc((100% - 20px) / 3)),1fr))}.vd,.vs{display:grid;gap:7px;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)}.hp{position:relative;height:12px;border-radius:4px;background:color-mix(in srgb,var(--bd) 60%,transparent);overflow:hidden}.hp i{display:block;height:100%;background:var(--c);box-shadow:0 0 10px var(--c);border-radius:4px;transition:width .8s}.hp:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(5% - 2px),var(--bg) calc(5% - 2px) 5%)}.hp.x i{animation:hpx 1s ease-in-out infinite alternate}.hp.lo i{animation:hpl 1.6s ease-in-out infinite alternate}@keyframes hpl{to{opacity:.55}}@keyframes hpx{to{opacity:.35}}#clist a{color:var(--ac)}.app.w .top h1{color:var(--wb)}
 @media(min-width:1281px){.app.w,.app.nb{grid-template-columns:230px minmax(0,1fr)}}
 .app.nb aside{display:none}
-.ro-biz :is(#nw,.tiles,[data-ed],[data-del],[data-pay],[data-pe],[data-psave],[data-bina],[data-bact],[data-bdel]),.ro-perf :is(#pimp2,[data-called]),.ro-cand :is(#cnew,#csave,#cdel,#ccopy,[data-cst],#cpu,#cpx),.ro-wolt :is(#v-wolt .card:has(#wft),[data-wed],[data-wdel],[data-wpay]),.ro-veh :is(#vnew,label:has(#vd),[data-vdo],[data-ved],[data-vkm],[data-vldel],#vsave,#vdel,#vlsave,#vpu,#vpx){display:none!important}
+.ro-biz :is(#nw,.tiles,[data-ed],[data-del],[data-pay],[data-pe],[data-psave],[data-pcand],[data-bina],[data-bact],[data-bdel]),.ro-perf :is(#pimp2,[data-called]),.ro-cand :is(#cnew,#csave,#cdel,#ccopy,[data-cst],#cpu,#cpx),.ro-wolt :is(#v-wolt .card:has(#wft),[data-wed],[data-wdel],[data-wpay]),.ro-veh :is(#vnew,label:has(#vd),[data-vdo],[data-ved],[data-vkm],[data-vldel],#vsave,#vdel,#vlsave,#vpu,#vpx){display:none!important}
 .ro-cand #cbody :is(input,select,textarea){pointer-events:none}.rob{display:none;font-size:12px;color:var(--mu);padding:0 14px 6px}.app.na .rob{display:block}
 #accl table td{padding:4px 8px 4px 0;vertical-align:middle}#accl select{width:auto}
 :root.w:not([data-theme="dark"]){--bg:#dbeefb;--side:#c8e3f7;--card:#f2f9ff;--bd:#b7d5ec;--tx:#0c2a47;--mu:#56748f;--wb:#0a78b8}
@@ -164,6 +164,7 @@ button:active{transform:scale(.96)}
 .pl{font-size:12px;font-weight:600;padding:4px 11px;border-radius:999px;white-space:nowrap;font-variant-numeric:tabular-nums}.pl.ok{color:var(--in);background:color-mix(in srgb,var(--in) 15%,transparent)}.pl.wait{color:var(--wr);background:color-mix(in srgb,var(--wr) 16%,transparent)}.pl.late{color:var(--out);background:color-mix(in srgb,var(--out) 15%,transparent)}
 .rx{display:flex;justify-content:flex-end;gap:2px}.rdt{padding:4px 0 8px 57px}
 @media(max-width:600px){.rr{grid-template-columns:26px minmax(0,1fr) auto;grid-template-areas:"x n a" ". s e";row-gap:10px;column-gap:10px}.rs{justify-content:flex-start}.rdt{padding:0 0 14px}}.acth{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}.acb{display:flex;gap:8px;flex-wrap:wrap}.acm{display:flex;align-items:center;gap:6px}.acm b{font-size:19px;font-weight:700;min-width:160px;text-align:center}.acm .ic{width:36px;height:36px;padding:0;font-size:18px}
+.pcl{display:grid;gap:6px;max-height:50vh;overflow:auto}.pcl button{display:flex;gap:12px;align-items:center;text-align:left;padding:8px 12px}.pcl button span{display:grid;gap:2px;min-width:0}.pcl small{color:var(--mu)}.pcl button.on{border-color:var(--ac)}
 .fbh{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}.fbid{display:flex;gap:14px;align-items:center;min-width:0}.fbid img,.fbid .fbni{width:60px;height:60px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 45%,transparent)}.fbn{display:grid;gap:3px;min-width:0}.fbn a,.fbn>b{color:inherit;text-decoration:none;font-size:22px;font-weight:700;letter-spacing:-.01em}.fbn>span{color:var(--mu);font-size:13px}.fbn>span b{color:var(--tx)}.fbact{display:flex;gap:8px;flex-wrap:wrap}
 #fbmd{margin-bottom:14px}.fberr{color:var(--out);margin:0 0 10px}
 .fbk{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}.fbk>button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:4px;padding:14px 16px 0;border-radius:16px;background:color-mix(in srgb,var(--tx) 4%,transparent);border:1px solid color-mix(in srgb,var(--tx) 7%,transparent);overflow:hidden;transition:border-color .2s,background .2s}.fbk>button:hover{background:color-mix(in srgb,var(--tx) 7%,transparent)}.fbk>button.on{border-color:color-mix(in srgb,var(--ac) 70%,transparent);background:color-mix(in srgb,var(--ac) 9%,transparent)}
@@ -392,7 +393,7 @@ document.addEventListener('click',async e=>{
   if(d.pg){tp+=+d.pg;render()}
   if(d.x){if(xo.has(d.x))xo.delete(d.x);else xo.add(d.x);render()}
   if(d.slip)openSlip(d.slip);if(d.prof)openProf(d.prof);
-  if(d.pe)profEdit(d.pe);if(d.pcancel)openProf(d.pcancel);if(d.psave)profSave(d.psave);if(d.pph)$('#pfile').click();if(d.pphx){pph='';$('#pfav').innerHTML=avp(profN,84,'')}if(d.cp)copyTxt(d.cp);
+  if(d.pe)profEdit(d.pe);if(d.pcand)profCand(d.pcand);if(d.pcpick&&profN){const c=cand.find(x=>x.id===d.pcpick);if(c){candToProf(profN,c,1);save();render();openProf(profN);toast('Данните са взети от '+(c.name||'кандидата'))}}if(d.pcancel)openProf(d.pcancel);if(d.psave)profSave(d.psave);if(d.pph)$('#pfile').click();if(d.pphx){pph='';$('#pfav').innerHTML=avp(profN,84,'')}if(d.cp)copyTxt(d.cp);
   if(d.bina){wd0.ina=[...(wd0.ina||[]),d.bina];renderBatch();save()}
   if(d.bact){wd0.ina=(wd0.ina||[]).filter(x=>x!==d.bact);renderBatch();save()}
   if(d.bdel&&sure('b'+d.bdel,e.target,'Махни?')){couriers=couriers.filter(x=>x!==d.bdel);wd0.ina=(wd0.ina||[]).filter(x=>x!==d.bdel);renderBatch();saveCouriers()}
@@ -647,7 +648,20 @@ function profHead(n){profN=n;const p=prof[n]||{},has=p.full||p.phone||p.email||p
   ib=p.iban?`<b style="font-family:ui-monospace,Consolas,monospace;letter-spacing:.4px">${esc(fmtIban(p.iban))}</b>${ibanOk(p.iban)?'':' <small class="wr">⚠ IBAN-ът изглежда грешен – провери го</small>'}`:'';
   return `<div id="phead"><div style="display:flex;gap:16px;align-items:center;margin:0 0 14px">${av(n,84)}<div style="flex:1;min-width:0"><h2 style="margin:0;font-size:22px">${esc(n)}</h2>${p.full&&p.full!==n?`<div style="color:var(--mu)">${esc(p.full)}</div>`:''}</div></div>
 <div class="pc">${R('Телефон',tel,`<button class="ic" data-cp="${esc(p.phone||'')}">Копирай</button>`)}${R('Имейл',mail,`<button class="ic" data-cp="${esc(p.email||'')}">Копирай</button>`)}${R('IBAN',ib,`<button class="ic" data-cp="${esc(p.iban||'')}">Копирай</button>`)}${R('Превозно средство',vh,p.plate?`<button class="ic" data-cp="${esc(p.plate)}">Копирай номера</button>`:'')}</div>
-<div style="margin:10px 0 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button data-pe="${esc(n)}">✎ ${has||p.photo?'Редактирай данните':'Добави телефон, IBAN, снимка'}</button>${has?'':'<small style="color:var(--mu)">Още няма въведени данни.</small>'}</div></div>`}
+<div style="margin:10px 0 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button data-pe="${esc(n)}">✎ ${has||p.photo?'Редактирай данните':'Добави телефон, IBAN, снимка'}</button>${cand.length?`<button data-pcand="${esc(n)}">Вземи от кандидат</button>`:''}${has?'':'<small style="color:var(--mu)">Още няма въведени данни.</small>'}</div></div>`}
+// ---- връзка кандидат → куриер (по име, кирилица/латиница) ----
+const TLT={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sht',ъ:'a',ь:'y',ю:'yu',я:'ya',ё:'e',ы:'i',э:'e'};
+function nmTok(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[а-яё]/g,c=>TLT[c]||c)
+  .replace(/sht/g,'st').replace(/kh/g,'h').replace(/zh/g,'j').replace(/ch/g,'c').replace(/sh/g,'s').replace(/ts|tz/g,'c').replace(/x/g,'ks').replace(/w/g,'v').replace(/q/g,'k').replace(/[yj]/g,'i').replace(/[^a-z]+/g,' ')
+  .split(' ').filter(Boolean).map(w=>w.split('').filter((c,i,a)=>c!==a[i-1]).join(''))}
+function candScore(n,c){const a=nmTok(n),b=nmTok(c.name);if(!a.length||!b.length)return 0;const k=a.filter(x=>b.includes(x)).length;return k>=2&&a[0]===b[0]?3:k>=2?2:k}
+function candFind(n){const L=cand.filter(c=>candScore(n,c)>=3);return L.length===1?L[0]:null}
+function candToProf(n,c,all){const p={...(prof[n]||{})},veh=c.veh==='Тротинетка'?'Друго':['Кола','Мотор','Скутер','Колело','Друго'].includes(c.veh)?c.veh:(c.car||c.reg?'Кола':''),
+    V={full:c.name,phone:c.phone,email:c.email,iban:(c.iban||'').replace(/\s+/g,'').toUpperCase(),photo:c.photo,veh,plate:veh==='Колело'?'':(c.reg||'').toUpperCase()};
+  Object.entries(V).forEach(([k,v])=>{if(v&&(all||!p[k]))p[k]=v});prof[n]=p;return p}
+function profCand(n){profN=n;const L=cand.map(c=>[candScore(n,c),c]).sort((a,b)=>b[0]-a[0]||String(b[1].date||'').localeCompare(String(a[1].date||'')));
+  $('#phead').innerHTML=`<h2 style="margin:0 0 12px;font-size:20px">${esc(n)} ← кандидат</h2><div class="pcl">${L.map(([k,c])=>`<button data-pcpick="${esc(c.id)}"${k>=2?' class="on"':''}>${avp(c.name||'?',40,c.photo?esc(c.photo):'')}<span><b>${esc(c.name||'(без име)')}</b><small>${[c.status,c.phone,c.veh].filter(Boolean).map(esc).join(' · ')}</small></span></button>`).join('')}</div>
+<div style="display:flex;gap:8px;margin:12px 0 18px"><button data-pcancel="${esc(n)}">Отказ</button></div>`}
 function profEdit(n){profN=n;pph=undefined;const p=prof[n]||{},I=(id,l,v,ph,t)=>`<div><label>${l}</label><input id="${id}" value="${esc(v||'')}" placeholder="${ph||''}" ${t?`type="${t}"`:''} autocomplete="off"></div>`;
   $('#phead').innerHTML=`<h2 style="margin:0 0 12px;font-size:20px">${esc(n)}</h2><div style="display:flex;gap:14px;align-items:center;margin-bottom:12px"><span id="pfav">${avp(n,84,p.photo)}</span><div style="display:flex;gap:8px;flex-wrap:wrap"><button data-pph="1">Качи снимка</button><button data-pphx="1">Махни снимката</button></div></div>
 <div class="f">${I('pf_full','Пълно име (3 имена)',p.full,'Иван Иванов Петров')}${I('pf_phone','Телефон',p.phone,'+359 88 123 4567','tel')}${I('pf_email','Имейл',p.email,'name@mail.bg','email')}${I('pf_iban','IBAN',p.iban?fmtIban(p.iban):'','BG00 XXXX 0000 0000 0000 00')}<div><label>Превозно средство</label><select id="pf_veh">${['','Кола','Мотор','Скутер','Колело','Друго'].map(o=>`<option value="${o}" ${o===(p.veh||'')?'selected':''}>${o||'— не е посочено —'}</option>`).join('')}</select></div><div id="pf_plW" ${['','Колело'].includes(p.veh||'')?'hidden':''}><label>Регистрационен номер</label><input id="pf_plate" value="${esc(p.plate||'')}" placeholder="СВ 1234 АВ" autocomplete="off"></div></div>
@@ -1336,14 +1350,15 @@ async function payImport(f,due,dd){
   const iF=ix('First Name'),iL=ix('Last Name'),G='Adjusted Earnings with Courier Tips (Without VAT)';
   if(iF<0||ix(G)<0)return f.name+': не разпознавам файла';
   const m=f.name.match(/(\d{4})[_-]?W(\d{1,2})/i),date=m?wkStart(+m[1],+m[2]):$('#bweek').value;dd=parseFloat(dd)||0;due=due||'';
-  let add=0,skip=0;
+  let add=0,skip=0,lnk=0;
   R.slice(1).forEach((r,k)=>{const n=((r[iF]||'')+' '+(iL<0?'':r[iL]||'')).trim();if(!n)return;
     const g=num(r,G),bd={earn:num(r,'Courier Earnings (Without VAT)'),wait:num(r,'Waiting time compensations (Without VAT)'),adj:num(r,'Courier Adjustments'),bonus:num(r,'Campaign Bonus'),tip:num(r,'Courier Tips (Without VAT)'),dep:num(r,'Deposits (Without VAT)'),cash:num(r,'Cash received from Clients'),od:num(r,'Overdue courier cash debt'),pp:num(r,'Cash paid to Providers'),b0:num(r,'Balance Before Period'),b1:num(r,'Balance After Period')};
     const ex=items.find(i=>i.cat==='Куриер'&&i.party===n&&i.date===date);
     if(ex){Object.assign(ex,bd);skip++;return}
     items.push(Object.assign({id:Date.now().toString(36)+k,type:'out',party:n,cat:'Куриер',amt:Math.max(0,Math.round((g-dd)*100)/100),gross:g,ded:dd,date,wend:addD(date,6),due,note:'',paid:false,pdate:''},bd));
+    if(!prof[n]){const c=candFind(n);if(c){candToProf(n,c);lnk++}}
     if(!couriers.includes(n))couriers.push(n);wd0.ina=(wd0.ina||[]).filter(x=>x!==n);add++});
-  DED=dd;tm=(due||date).slice(0,7);tp=0;return 'Заработки, сед. '+wkNo(date)+': добавени '+add+(skip?', допълнени '+skip:'')}
+  DED=dd;tm=(due||date).slice(0,7);tp=0;return 'Заработки, сед. '+wkNo(date)+': добавени '+add+(skip?', допълнени '+skip:'')+(lnk?', от кандидати '+lnk:'')}
 // ---- един импорт от Болт: разпознава всеки файл и го праща където трябва ----
 let bo=[];
 async function boDetect(f){const n=f.name,wm=n.match(/(\d{4})[_-]?W(\d{1,2})/i),wk=wm?+wm[2]:0;
