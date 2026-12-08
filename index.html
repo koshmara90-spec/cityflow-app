@@ -1433,17 +1433,19 @@ const skM=(v,c)=>{c=c||'EUR';const n=skN(v,Math.abs(v)<10&&c!=='EUR'?2:2);return
 const skS=(v,c)=>(v>0.004?'+':v<-0.004?'−':'')+skM(Math.abs(v),c),skP=v=>(v>0.004?'+':v<-0.004?'−':'')+skN(Math.abs(v))+'%',skCl=v=>v>0.004?'up':v<-0.004?'dn':'';
 const skNum=v=>{const x=parseFloat(String(v||'').replace(/\s/g,'').replace(',','.'));return isFinite(x)?x:0};
 const skFx=c=>!c||c==='EUR'?1:(skQ&&skQ.fx&&skQ.fx[c])||0;
+const skConv=(v,f,t)=>{if(f===t)return v;const x=skFx(f),y=skFx(t);return x&&y?v/x*y:null};
 function skSaveQ(){try{localStorage.setItem('cityflow.stkq',JSON.stringify(skQ))}catch(e){}}
 function skCalc(){const P={};
   [...stk].sort((a,b)=>(a.date||'').localeCompare(b.date||'')||String(a.id).localeCompare(String(b.id))).forEach(t=>{
     const s=t.sym||'?',cur=t.cur||'EUR',fx=+t.fx||skFx(cur)||1,q=+t.qty||0,pr=+t.price||0,f=+t.fee||0,a=+t.amt||0;
     const p=P[s]||(P[s]={sym:s,name:s,typ:'',cur,qty:0,cost:0,costE:0,realE:0,divE:0,feeE:0,inE:0});
     if(t.name)p.name=t.name;if(t.typ)p.typ=t.typ;
-    if(t.kind==='buy'){if(cur!==p.cur&&p.qty>0)p.mix=1;p.cur=cur;p.qty+=q;p.cost+=q*pr+f;p.costE+=(q*pr+f)/fx;p.inE+=(q*pr+f)/fx;p.feeE+=f/fx}
+    if(t.kind==='buy'){(p.cs||(p.cs={}))[cur]=1;p.cur=cur;p.qty+=q;p.cost+=q*pr+f;p.costE+=(q*pr+f)/fx;p.inE+=(q*pr+f)/fx;p.feeE+=f/fx}
     else if(t.kind==='sell'){const k=p.qty>0?Math.min(q,p.qty)/p.qty:0,cE=p.costE*k;p.realE+=(q*pr-f)/fx-cE;p.cost-=p.cost*k;p.costE-=cE;p.qty=Math.max(0,p.qty-q);p.feeE+=f/fx;if(p.qty<1e-9){p.qty=0;p.cost=0;p.costE=0}}
     else if(t.kind==='div')p.divE+=a/fx;
     else if(t.kind==='fee'){p.feeE+=a/fx;p.realE-=a/fx}});
-  Object.values(P).forEach(p=>{const q=skQ&&skQ.q&&skQ.q[p.sym],fx=q?skFx(q.cur):0;p.q=q;p.avg=p.qty>0?p.cost/p.qty:0;
+  Object.values(P).forEach(p=>{const q=skQ&&skQ.q&&skQ.q[p.sym],fx=q?skFx(q.cur):0,cs=Object.keys(p.cs||{});p.q=q;p.dc=cs.length===1?cs[0]:cs.length?'EUR':(q&&q.cur)||p.cur;p.avg=p.qty>0?(p.dc==='EUR'?p.costE:p.cost)/p.qty:0;
+    p.pD=q?skConv(q.p,q.cur,p.dc):null;if(p.pD==null&&q){p.pD=q.p;p.pc=q.cur}else p.pc=p.dc;
     if(q&&fx&&p.qty>0){p.valE=p.qty*q.p/fx;p.plE=p.valE-p.costE;p.plp=p.costE>0?p.plE/p.costE*100:0;p.day=q.pc?(q.p-q.pc)/q.pc*100:0;p.dayE=q.pc?p.qty*(q.p-q.pc)/fx:0}});
   return P}
 let skR=localStorage.getItem('cityflow.skr')||'3m',skch=null;const SKR=[['1m','1М',1],['3m','3М',3],['6m','6М',6],['1y','1Г',12]];
@@ -1494,30 +1496,36 @@ const SKVR=[['1d','1Д'],['5d','1С'],['1mo','1М'],['3mo','3М'],['6mo','6М'],
 const sk2=v=>String(v).padStart(2,'0'),skDt=(s,f)=>{const d=new Date(s*1000),D=sk2(d.getDate())+'.'+sk2(d.getMonth()+1),T=sk2(d.getHours())+':'+sk2(d.getMinutes());return f==='t'?T:f==='dt'?D+'.'+d.getFullYear()+' '+T:f==='m'?sk2(d.getMonth()+1)+'.'+d.getFullYear():f==='d'?D:D+'.'+d.getFullYear()};
 function skvFb(s,rg){const q=skQ&&skQ.q&&skQ.q[s],m={'1mo':1,'3mo':3,'6mo':6,'1y':12}[rg];if(!q||!m||!q.y||!q.y.d||q.y.d.length<2)return{t:[],c:[]};const st=new Date();st.setMonth(st.getMonth()-m);const f=st.toISOString().slice(0,10),t=[],c=[];
   q.y.d.forEach((d,i)=>{if(d>=f){t.push(Date.parse(d+'T12:00:00')/1000);c.push(q.y.c[i])}});return{t,c,cur:q.cur,p:q.p,pc:q.pc}}
-async function skvLoad(){const s=skV,rg=skVR,k=rg+':'+s,c=skVC[k];if(c&&Date.now()-c.at<(rg==='1d'?120e3:600e3)){skvDraw();return}
+async function skvLoad(){const s=skV,rg=skVR,P=skCalc()[s],dc=(P&&P.dc)||'',k=rg+':'+s+':'+dc,c=skVC[k];if(c&&Date.now()-c.at<(rg==='1d'?120e3:600e3)){skvDraw();return}
   $('#skvc').classList.add('ld');let d=null;
   if(typeof run==='function'){try{const r=await frun('stkHist',s,rg);if(r&&r.t&&r.t.length>1)d=r}catch(e){}}
-  skVC[k]={...(d||skvFb(s,rg)),at:Date.now()};if(skV===s&&skVR===rg)skvDraw()}
+  d=d||skvFb(s,rg);if(dc&&d.cur&&d.cur!==dc&&d.c&&d.c.length){d=await skvConv(d,dc,rg)}
+  skVC[k]={...d,at:Date.now()};if(skV===s&&skVR===rg)skvDraw()}
+async function skvConv(d,dc,rg){const f=d.cur,n=d.c.length,day=s=>{const x=new Date(s*1000);return x.getFullYear()+'-'+sk2(x.getMonth()+1)+'-'+sk2(x.getDate())};let R=null;
+  if(rg!=='1d'&&rg!=='5d'&&typeof run==='function'){try{const D=d.t.map(day),U=[...new Set(D)],a=f==='EUR'?U.map(()=>1):await frun('stkFx',f,U),b=dc==='EUR'?U.map(()=>1):await frun('stkFx',dc,U);
+    if(a&&b&&a.length===U.length&&b.length===U.length&&a.every(x=>x>0)&&b.every(x=>x>0)){const m={};U.forEach((u,i)=>m[u]=b[i]/a[i]);R=D.map(x=>m[x])}}catch(e){}}
+  if(!R){const k=skConv(1,f,dc);if(k==null)return d;R=d.t.map(()=>k)}
+  const now=skConv(1,f,dc)||R[n-1];return{t:d.t,c:d.c.map((v,i)=>Math.round(v*(i===n-1?now:R[i])*1e4)/1e4),cur:dc,p:d.p?d.p*now:0,pc:d.pc?d.pc*(rg==='1d'?now:R[0]):0}}
 function skRow(t){const c=t.cur||'EUR',tot=t.kind==='buy'||t.kind==='sell'?(+t.qty||0)*(+t.price||0)+(t.kind==='buy'?1:-1)*(+t.fee||0):+t.amt||0;
   return `<div class="skx"><i class="skkd k-${t.kind}">${SKK[t.kind]||t.kind}</i><span class="skxd">${bgd(t.date)}</span><span class="skxn"><b>${esc(t.sym||'')}</b><small>${t.kind==='buy'||t.kind==='sell'?skQn(t.qty)+' × '+skM(+t.price,c)+(+t.fee?' · такса '+skM(+t.fee,c):''):esc(t.name||'')}${t.note?' · '+esc(t.note):''}</small></span><b class="skxa">${skM(tot,c)}</b><button class="ic" data-sked="${esc(t.id)}" aria-label="Редактирай">✎</button></div>`}
 function skvOpen(s){skV=s;skvShow();$('#skvm').hidden=false;$('#skvm .mbox>.card').scrollTop=0;skvLoad()}
 function skvShow(){const s=skV,p=skCalc()[s]||{sym:s,name:s,qty:0},q=skQ&&skQ.q&&skQ.q[s],cl=v=>skCl(v||0);
   const G=(l,v,c,x)=>`<div><small>${l}</small><b class="${c||''}">${v}</b>${x||''}</div>`,L=stk.filter(t=>t.sym===s).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||String(b.id).localeCompare(String(a.id)));
-  let g='';if(p.qty>0)g+=G('Брой',skQn(p.qty))+G('Средна цена',p.mix?'—':skM(p.avg,p.cur))+G('Стойност',skM(p.valE??p.costE))+G('Вложено',skM(p.costE))
+  let g='';if(p.qty>0)g+=G('Брой',skQn(p.qty))+G('Средна цена',skM(p.avg,p.dc))+G('Стойност',skM(p.valE??p.costE))+G('Вложено',skM(p.costE))
     +(p.valE!=null?G('Печалба / загуба',skS(p.plE),cl(p.plE),`<i class="${cl(p.plp)}">${skP(p.plp)}</i>`)+G('Днес',skS(p.dayE),cl(p.dayE)):'');
   if(p.realE)g+=G('От продажби',skS(p.realE),cl(p.realE));if(p.divE)g+=G('Дивиденти',skS(p.divE),'up');if(p.feeE)g+=G('Такси',skM(p.feeE));
   $('#skvb').innerHTML=`<h2 class="skvh">${skLogo(p)}<span><b>${esc(p.name||(q&&q.n)||s)}</b><small>${esc(s)}${q&&q.x?' · '+esc(q.x):''}${p.typ?` <i class="skty">${esc(p.typ)}</i>`:''}</small></span></h2>
-<div class="skvp"><b>${q?skM(q.p,q.cur):'—'}</b>${q&&q.pc?`<span class="wdl ${cl(q.p-q.pc)}">${q.p>q.pc?'▲ ':q.p<q.pc?'▼ ':''}${skN(Math.abs((q.p-q.pc)/q.pc*100))}%</span>`:''}<span id="skvchg"></span></div>
+<div class="skvp"><b>${q?skM(p.pD??q.p,p.pc||q.cur):'—'}</b>${q&&q.pc?`<span class="wdl ${cl(q.p-q.pc)}">${q.p>q.pc?'▲ ':q.p<q.pc?'▼ ':''}${skN(Math.abs((q.p-q.pc)/q.pc*100))}%</span>`:''}<span id="skvchg"></span></div>
 <div class="tabs skvr">${SKVR.map(([k,l])=>`<button data-skvr="${k}" class="${k===skVR?'on':''}">${l}</button>`).join('')}</div><div id="skvc"></div>
 ${g?`<div class="skvg">${g}</div>`:''}<div class="skvb"><button class="p" data-skvn="buy">+ Покупка</button>${p.qty>0?'<button data-skvn="sell">+ Продажба</button><button data-skvn="div">+ Дивидент</button>':''}</div>
 ${L.length?`<h3 class="skh">Записи</h3><div class="skl">${L.map(skRow).join('')}</div>`:''}`;
   skvDraw(1)}
-function skvDraw(keep){const e=$('#skvc');if(!e)return;const d=skVC[skVR+':'+skV];if(!d){if(!keep)e.innerHTML='';return}e.classList.remove('ld');
+function skvDraw(keep){const e=$('#skvc');if(!e)return;const P0=skCalc()[skV],d=skVC[skVR+':'+skV+':'+((P0&&P0.dc)||'')];if(!d){if(!keep)e.innerHTML='';return}e.classList.remove('ld');
   const T=d.t||[],C=d.c||[],n=C.length;if(n<2){skvch=null;e.innerHTML='<small>Няма данни</small>';$('#skvchg').innerHTML='';return}
   const W=600,H=220,cur=d.cur||'',base=skVR==='1d'&&d.pc?d.pc:C[0],chg=C[n-1]-base,cp=base?chg/base*100:0,k=chg>=0?'--in':'--out',P=skCalc()[skV];
   $('#skvchg').innerHTML=`<b class="skchv ${skCl(chg)}">${skS(chg,cur)} · ${skP(cp)}</b>`;
-  const avg=P&&P.qty>0&&!P.mix&&P.cur===cur?P.avg:0,t0=T[0]-3*86400,t1=T[n-1]+86400;
-  const M=stk.filter(t=>t.sym===skV&&(t.kind==='buy'||t.kind==='sell')&&(t.cur||'EUR')===cur&&+t.price>0).map(t=>{const tt=Date.parse(t.date+'T12:00:00')/1000;if(tt<t0||tt>t1)return null;let i=0,b=1e18;T.forEach((x,j)=>{const z=Math.abs(x-tt);if(z<b){b=z;i=j}});return{i,p:+t.price,k:t.kind}}).filter(Boolean);
+  const avg=P&&P.qty>0&&P.dc===cur?P.avg:0,t0=T[0]-3*86400,t1=T[n-1]+86400;
+  const M=stk.filter(t=>t.sym===skV&&(t.kind==='buy'||t.kind==='sell')&&+t.price>0).map(t=>{const tc=t.cur||'EUR',pp=tc===cur?+t.price:skConv(+t.price/(tc==='EUR'?1:(+t.fx||skFx(tc)||0)),'EUR',cur);if(!(pp>0))return null;const tt=Date.parse(t.date+'T12:00:00')/1000;if(tt<t0||tt>t1)return null;let i=0,b=1e18;T.forEach((x,j)=>{const z=Math.abs(x-tt);if(z<b){b=z;i=j}});return{i,p:pp,k:t.kind}}).filter(Boolean);
   const V=[...C,...(avg?[avg]:[]),...M.map(m=>m.p)],a0=Math.min(...V),b0=Math.max(...V),pd=(b0-a0)*.12||b0*.03||1,lo=a0-pd,hi=b0+pd,X=i=>i*W/(n-1),Y=v=>H-(v-lo)/(hi-lo)*H;
   const f=skVR==='1d'?'t':skVR==='5d'?'d':skVR==='max'?'m':skVR==='5y'?'m':'d',ft=skVR==='1d'||skVR==='5d'?'dt':skVR==='max'?'m':'',ln=wsmooth(C.map((v,i)=>[X(i),Y(v)]),H);
   skvch={T,C,Y,H,cur,base,ft,M};
@@ -1554,7 +1562,7 @@ function skrender(){if(view!=='stk')return;const P=skCalc(),A=Object.values(P),O
     if(O.length)h+=`<div class="skps">${O.map(p=>{const q=p.q,c=skCl(p.plE||0),sh=valE>0?(p.valE??p.costE)/valE*100:0;
       return `<button class="skp${skSel===p.sym?' on':''}" data-sks="${esc(p.sym)}"><div class="skt">${skLogo(p)}<div class="skn"><b>${esc(p.name)}</b><small>${esc(p.sym)}${q&&q.x?' · '+esc(q.x):''}${p.typ?` <i class="skty">${esc(p.typ)}</i>`:''}</small></div>
 <div class="skr ${c}">${p.valE!=null?`<b>${skP(p.plp)}</b><small>${skS(p.plE)}</small>`:'<small>няма цена</small>'}</div></div>${q?skSpark(q.h,skCl((q.h||[])[q.h.length-1]-(q.h||[])[0])):''}
-<div class="skg"><div><small>Брой</small><b>${skQn(p.qty)}</b></div><div><small>Средна цена</small><b>${p.mix?'—':skM(p.avg,p.cur)}</b></div><div><small>Цена сега</small><b>${q?skM(q.p,q.cur):'—'}</b>${q&&q.pc?`<i class="${skCl(p.day)}">${skP(p.day)}</i>`:''}</div><div><small>Стойност</small><b>${skM(p.valE??p.costE)}</b></div></div>
+<div class="skg"><div><small>Брой</small><b>${skQn(p.qty)}</b></div><div><small>Средна цена</small><b>${p.qty>0?skM(p.avg,p.dc):'—'}</b></div><div><small>Цена сега</small><b>${q?skM(p.pD,p.pc):'—'}</b>${q&&q.pc?`<i class="${skCl(p.day)}">${skP(p.day)}</i>`:''}</div><div><small>Стойност</small><b>${skM(p.valE??p.costE)}</b></div></div>
 <div class="skbar"><i style="width:${Math.max(1,sh).toFixed(1)}%"></i><small>${skN(sh,1)}%</small></div></button>`}).join('')}</div>`;
     if(C.length)h+=`<h3 class="skh">Продадени</h3><div class="skcl">${C.map(p=>`<button class="skc${skSel===p.sym?' on':''}" data-sks="${esc(p.sym)}">${skLogo(p)}<span><b>${esc(p.name)}</b><small>${esc(p.sym)}</small></span><b class="${skCl(p.realE+p.divE)}">${skS(p.realE+p.divE)}</b></button>`).join('')}</div>`;
     const L=stk.filter(t=>(skF==='all'||t.kind===skF)&&(!skSel||t.sym===skSel)).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||String(b.id).localeCompare(String(a.id)));
@@ -1580,11 +1588,11 @@ function skKind(k){$('#skkind').dataset.k=k;$('#skkind').querySelectorAll('[data
 function skCurOf(v){v=String(v||'').trim().toUpperCase();const t=stk.find(x=>x.sym===v&&x.kind==='buy'),q=skQ&&skQ.q&&skQ.q[v],c=(t&&t.cur)||(q&&q.cur);if(!c)return;const cs=$('#skcur');if(![...cs.options].some(o=>o.value===c))cs.add(new Option(c));cs.value=c}
 function skInfo(){const e=$('#skinfo');if(!e)return;const s=$('#sksym').value.trim().toUpperCase(),q=skQ&&skQ.q&&skQ.q[s],k=$('#skkind').dataset.k,c=$('#skcur').value,P=skCalc()[s];
   const tot=k==='buy'||k==='sell'?skNum($('#skqty').value)*skNum($('#skpr').value)+(k==='buy'?1:-1)*skNum($('#skfee').value):0;
-  e.innerHTML=[skD.name||q&&q.n?`<b>${esc(skD.name||q.n)}</b>`:'',q?'сега '+skM(q.p,q.cur):'',P&&P.qty>0?'имаш '+skQn(P.qty):'',tot?'общо '+skM(tot,c):''].filter(Boolean).join(' · ')}
+  e.innerHTML=[skD.name||q&&q.n?`<b>${esc(skD.name||q.n)}</b>`:'',q?'сега '+(skConv(q.p,q.cur,c)!=null?skM(skConv(q.p,q.cur,c),c):skM(q.p,q.cur)):'',P&&P.qty>0?'имаш '+skQn(P.qty):'',tot?'общо '+skM(tot,c):''].filter(Boolean).join(' · ')}
 async function skPick(s,n,t){$('#sksym').value=s;skD={name:n||'',typ:t==='ETF'?'ETF':t==='EQUITY'?'Акция':t||''};$('#sksug').hidden=true;skInfo();if(typeof run!=='function')return;
   try{const r=await frun('stkQuote',[s]);skQ={q:{...((skQ&&skQ.q)||{}),...r.q},fx:{...((skQ&&skQ.fx)||{}),...r.fx},at:(skQ&&skQ.at)||r.at};skSaveQ();const q=r.q[s];
-    if(q){if(!skD.name)skD.name=q.n;if(!skD.typ)skD.typ=q.t==='ETF'?'ETF':q.t==='EQUITY'?'Акция':'';const cs=$('#skcur');if(![...cs.options].some(o=>o.value===q.cur))cs.add(new Option(q.cur));cs.value=q.cur;
-      if(!$('#skpr').value&&$('#skdate').value===today())$('#skpr').value=String(q.p).replace('.',',')}skInfo()}catch(e){}}
+    if(q){if(!skD.name)skD.name=q.n;if(!skD.typ)skD.typ=q.t==='ETF'?'ETF':q.t==='EQUITY'?'Акция':'';const cs=$('#skcur'),pb=[...stk].reverse().find(x=>x.sym===s&&x.kind==='buy'),uc=(pb&&pb.cur)||q.cur;if(![...cs.options].some(o=>o.value===uc))cs.add(new Option(uc));cs.value=uc;
+      const pn=skConv(q.p,q.cur,uc);if(!$('#skpr').value&&$('#skdate').value===today()&&pn!=null)$('#skpr').value=String(Math.round(pn*1e4)/1e4).replace('.',',')}skInfo()}catch(e){}}
 $('#v-stk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(b.id==='sknew'||d.sknew)skForm();else if(b.id==='skre')skLoad(true);else if(d.sks){skvOpen(d.sks)}else if(d.sks===''){skSel='';skrender()}else if(d.skf){skF=d.skf;skrender()}else if(d.skr){skR=d.skr;try{localStorage.setItem('cityflow.skr',skR)}catch(er){}skrender()}else if(d.sked){const t=stk.find(x=>x.id===d.sked);if(t)skForm(t)}});
 ['pointermove','pointerdown'].forEach(t=>$('#skbody').addEventListener(t,sktip));$('#skbody').addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'){const c=$('#skcp');if(c)c.classList.remove('on')}});
