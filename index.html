@@ -1425,6 +1425,8 @@ $('#bomodal').addEventListener('click',e=>{if(e.target.id==='bomodal'||e.target.
 document.addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')&&!$('.app').classList.contains('c'))e.preventDefault()});
 document.addEventListener('drop',e=>{const L=e.dataTransfer&&[...e.dataTransfer.files].filter(f=>/\.(csv|pdf)$/i.test(f.name));if(!L||!L.length||$('#v-cand')&&!$('#v-cand').hidden)return;e.preventDefault();if(!isAdm()&&!can('biz'))return;if($('#bomodal').hidden)bo=[];boAdd(L)});
 // ---- Счетоводство: доставени поръчки по месеци + лична карта и договор ----
+// прозорец с поле за писане не се затваря при цъкане извън него (и при маркиране на текст, пуснато навън) – само с ✕
+document.addEventListener('click',e=>{const m=e.target;if(m&&m.classList&&m.classList.contains('modal')&&m.querySelector('input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea,select')){e.stopImmediatePropagation();e.preventDefault()}},true);
 // ---- Инвестиции: акции и ETF (покупки, продажби, дивиденти, такси; цени през Google) ----
 let skQ=null,skF='all',skSel='',skEd=null,skD={},skT=null;try{skQ=JSON.parse(localStorage.getItem('cityflow.stkq')||'null')}catch(e){}
 const SKK={buy:'Покупка',sell:'Продажба',div:'Дивидент',fee:'Такса'},SKC=['EUR','USD','GBP','CHF'];
