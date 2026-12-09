@@ -644,14 +644,16 @@ function wkview(){const W={};
   const R=Object.values(W).sort((a,b)=>b.k.localeCompare(a.k)).slice(0,30),
     cmp=w=>!w.has?(w.cn?'няма фактура':''):!w.cn?'няма куриери':w.sub==null?'—':Math.abs(w.sub-w.cg)<0.02?'<span class="in">'+st('ok')+' съвпада</span>':`<span class="wr">⚠ разлика ${eur(w.sub-w.cg)}</span>`;
   $('#wkt').innerHTML=R.length?`<table style="min-width:760px"><tr><th>Седмица</th><th>Фактура от Болт</th><th>Куриери</th><th>Платени</th><th>Други разходи</th><th>Резултат</th><th>Сравнение</th></tr>${R.map(w=>{const r=w.inc-w.cp-w.ot;return `<tr><td>Сед. ${wkNo(w.k)} · ${sd(w.k)}–${bgd(addD(w.k,6))}</td><td>${w.has?eur(w.inc):'—'}</td><td>${w.cn?eur(w.cp):'—'}</td><td>${w.cn?w.cd+' от '+w.cn:'—'}</td><td>${w.ot?eur(w.ot):'—'}</td><td><b class="${r>=0?'in':'out'}">${eur(r)}</b></td><td>${cmp(w)}</td></tr>`}).join('')}</table>`:'<small>Още няма данни.</small>'}
-function drawSlip(i){const cv=$('#scv'),x=cv.getContext('2d'),S=2,W=900,rows=i.earn!=null?[['Основна заработка',i.earn,1],['Чакане',i.wait],['Бонус',i.bonus],['Бакшиш',i.tip],['Корекции',i.adj],['Депозити',i.dep]].filter(r=>r[2]||r[1]):[],sal=i.b1<0?[['Салдо към Болт (дължиш)',-i.b1]]:[];
-  const H=228+(rows.length+3+sal.length)*50+70;cv.width=W*S;cv.height=H*S;x.scale(S,S);x.fillStyle='#fff';x.fillRect(0,0,W,H);
-  const F='"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif',txt=(t,px,py,sz,w,c,al)=>{x.font=`${w||400} ${sz}px ${F}`;x.fillStyle=c||'#111';x.textAlign=al||'left';x.fillText(t,px,py)};
-  x.fillStyle='#1f8a70';x.fillRect(0,0,W,86);txt('CityFlow LTD',40,54,28,700,'#fff');txt('Разплащателна бележка',W-40,54,20,500,'#fff','right');
-  txt(i.party||'',40,140,30,700);txt(`Седмица ${wkNo(i.date)} · ${bgd(i.date)} – ${bgd(i.wend||addD(i.date,6))}`,40,174,18,400,'#555');
-  let y=228;const line=(l,v,b,c)=>{txt(l,40,y,b?22:19,b?700:400,c);txt(v,W-40,y,b?22:19,b?700:400,c,'right');x.strokeStyle='#e5e5e5';x.beginPath();x.moveTo(40,y+16);x.lineTo(W-40,y+16);x.stroke();y+=50};
-  rows.forEach(r=>line(r[0],eur(r[1]||0)));line('Заработка общо',eur(i.gross),1);line('Удръжка','−'+eur(i.ded||0));line('ЗА ПЛАЩАНЕ',eur(i.amt),1,'#1f8a70');sal.forEach(r=>line(r[0],eur(r[1]),0,'#b7791f'));
-  txt(i.paid?'Платено на '+bgd(i.pdate):'Дата на плащане: '+bgd(i.due||i.date),40,y+20,18,600,i.paid?'#1f8a70':'#333');slipI=i}
+function drawSlip(i){const cv=$('#scv'),x=cv.getContext('2d'),S=2,W=720,P=36,rows=i.earn!=null?[['Основна заработка',i.earn,1],['Чакане',i.wait],['Бонус',i.bonus],['Бакшиш',i.tip],['Корекции',i.adj],['Депозити',i.dep]].filter(r=>r[2]||r[1]):[];
+  const H=480+(rows.length+1)*58;cv.width=W*S;cv.height=H*S;x.scale(S,S);x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  const F='"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif',txt=(t,px,py,sz,w,c,al)=>{x.font=`${w||400} ${sz}px ${F}`;x.fillStyle=c||'#111';x.textAlign=al||'left';x.fillText(t,px,py)},
+    rr=(px,py,w,h,r,c)=>{x.fillStyle=c;x.beginPath();x.roundRect?x.roundRect(px,py,w,h,r):x.rect(px,py,w,h);x.fill()};
+  x.fillStyle='#1f8a70';x.fillRect(0,0,W,70);txt('CityFlow LTD',P,46,26,700,'#fff');txt('Седмица '+wkNo(i.date),W-P,46,22,600,'#fff','right');
+  txt(i.party||'',P,128,34,700);txt(`${bgd(i.date)} – ${bgd(i.wend||addD(i.date,6))}`,P,162,20,400,'#555');
+  rr(P,190,W-2*P,190,18,'#e8f5f0');txt('ЗА ПЛАЩАНЕ',W/2,236,20,600,'#1f8a70','center');txt(eur(i.amt),W/2,306,64,800,'#1f8a70','center');
+  txt(i.paid?'✓ Платено на '+bgd(i.pdate):'Плащане на '+bgd(i.due||i.date),W/2,352,22,600,i.paid?'#1f8a70':'#333','center');
+  let y=440;const line=(l,v,b,c,bg)=>{if(bg)rr(P-12,y-36,W-2*P+24,54,10,bg);txt(l,P,y,b?24:22,b?700:400,c);txt(v,W-P,y,b?24:22,b?700:500,c,'right');y+=58};
+  rows.forEach((r,k)=>line(r[0],eur(r[1]||0),0,'#111',k%2?null:'#f5f5f5'));line('Заработка общо',eur(i.gross),1,'#111','#eaeaea');line('Удръжка','−'+eur(i.ded||0),0,'#b42318');slipI=i}
 let slipI=null;
 function openSlip(id){const i=items.find(x=>x.id===id);if(!i)return;drawSlip(i);$('#smodal').hidden=false}
 const slipName=()=>'Бележка '+(slipI.party||'')+' сед'+wkNo(slipI.date);
